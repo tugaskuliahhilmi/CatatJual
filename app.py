@@ -89,14 +89,16 @@ with tab2:
 with tab3:
     st.write("Hapus data penjualan")
     if st.session_state.penjualan:
-        no_hapus = st.number_input("Nomor baris yang ingin dihapus", min_value=1, max_value=len(st.session_state.penjualan), step=1, key="no_hapus")
-        if st.button("Hapus", key="btn_hapus"):
-            berhasil = hapus_penjualan(no_hapus - 1, st.session_state.penjualan)
-            if berhasil:
-                st.success("Data berhasil dihapus!")
-                st.rerun()
-            else:
-                st.error("Nomor baris tidak valid!")
+        with st.form(key="form_hapus"):
+            no_hapus = st.number_input("Nomor baris yang ingin dihapus", min_value=1, max_value=len(st.session_state.penjualan), step=1, key="no_hapus")
+            submitted = st.form_submit_button("Hapus")
+            if submitted:
+                berhasil = hapus_penjualan(no_hapus - 1, st.session_state.penjualan)
+                if berhasil:
+                    st.success("Data berhasil dihapus!")
+                    st.rerun()
+                else:
+                    st.error("Nomor baris tidak valid!")
     else:
         st.write("Belum ada data untuk dihapus")
 
