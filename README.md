@@ -29,3 +29,8 @@ Data hanya tersimpan selama sesi dan hilang saat halaman di-refresh.
 - Muhammad Firas Alfairobi (0110226028)
 - Muhammad Ramadhani (0110226022)
 - Davis Kresna Hadi (0110226161)
+
+
+
+
+ini kontribusi
