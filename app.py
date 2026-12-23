@@ -1,5 +1,5 @@
 import streamlit as st
-from logika import Keuangan, Validasi, Penjualan
+from logika import hitung_total, hitung_laba_bersih, validasi_input, tambah_penjualan, ubah_penjualan, hapus_penjualan, get_penjualan_by_index, update_beban
 
 # INISIALISASI DATA - bikin variabel buat nyimpen data di browser
 if 'penjualan' not in st.session_state:
@@ -7,19 +7,14 @@ if 'penjualan' not in st.session_state:
 if 'beban' not in st.session_state:
     st.session_state.beban = 0
 
-# INISIALISASI OBJECT CLASS - bikin object dari tiap class
-keuangan = Keuangan()
-validasi = Validasi()
-penjualan = Penjualan()
-
 # HEADER - judul aplikasi
 st.title("CatatJual - Pencatatan Penjualan UMKM")
 if "pesan" in st.session_state:
     st.success(st.session_state.pop("pesan"))
 
-# PERHITUNGAN - panggil class Keuangan buat ngitung total
-total_pendapatan, total_modal = keuangan.hitung_total(st.session_state.penjualan)
-laba_bersih = keuangan.hitung_laba_bersih(total_pendapatan, total_modal, st.session_state.beban)
+# PERHITUNGAN - panggil fungsi buat ngitung total
+total_pendapatan, total_modal = hitung_total(st.session_state.penjualan)
+laba_bersih = hitung_laba_bersih(total_pendapatan, total_modal, st.session_state.beban)
 
 # TAMPILKAN RINGKASAN - show total pendapatan, modal, beban, sama laba
 st.subheader("Ringkasan Keuangan")
@@ -54,7 +49,7 @@ with tab1:
     # Kalau tombol tambah diklik
     if st.button("Tambah", key="btn_tambah"):
         # Cek dulu inputnya valid apa nggak
-        valid, pesan = validasi.validasi_input(nama, qty, harga_jual, modal)
+        valid, pesan = validasi_input(nama, qty, harga_jual, modal)
         if valid:
             # Kalau valid, tambah ke list
             tambah_penjualan(nama, qty, harga_jual, modal, st.session_state.penjualan)
@@ -86,7 +81,7 @@ with tab2:
             submitted = st.form_submit_button("Ubah")
             if submitted:
                 # Cek dulu inputnya valid apa nggak
-                valid, pesan = validasi.validasi_input(nama_ubah, qty_ubah, harga_ubah, modal_ubah)
+                valid, pesan = validasi_input(nama_ubah, qty_ubah, harga_ubah, modal_ubah)
                 if valid:
                     # Kalau valid, ubah data di list
                     ubah_penjualan(no_ubah, nama_ubah, qty_ubah, harga_ubah, modal_ubah, st.session_state.penjualan)
