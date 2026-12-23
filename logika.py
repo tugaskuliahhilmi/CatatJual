@@ -28,20 +28,29 @@ def tambah_penjualan(nama, qty, harga_jual, modal, penjualan_list):
         'harga_jual': harga_jual,
         'modal': modal
     })
+    return True
 
 def ubah_penjualan(index, nama, qty, harga_jual, modal, penjualan_list):
-    penjualan_list[index] = {
-        'nama': nama,
-        'qty': qty,
-        'harga_jual': harga_jual,
-        'modal': modal
-    }
+    if 0 <= index < len(penjualan_list):
+        penjualan_list[index] = {
+            'nama': nama,
+            'qty': qty,
+            'harga_jual': harga_jual,
+            'modal': modal
+        }
+        return True
+    return False
 
 def hapus_penjualan(index, penjualan_list):
-    penjualan_list.pop(index)
+    if 0 <= index < len(penjualan_list):
+        penjualan_list.pop(index)
+        return True
+    return False
 
 def get_penjualan_by_index(index, penjualan_list):
-    return penjualan_list[index]
+    if 0 <= index < len(penjualan_list):
+        return penjualan_list[index]
+    return None
 
 def update_beban(beban_baru):
     return beban_baru
