@@ -1,5 +1,5 @@
 import streamlit as st
-from logika import hitung_total, hitung_laba_bersih, validasi_input, tambah_penjualan, ubah_penjualan, hapus_penjualan, get_penjualan_by_index, update_beban
+from logika import Keuangan, Validasi, Penjualan
 
 # INISIALISASI DATA - bikin variabel buat nyimpen data di browser
 if 'penjualan' not in st.session_state:
@@ -7,14 +7,19 @@ if 'penjualan' not in st.session_state:
 if 'beban' not in st.session_state:
     st.session_state.beban = 0
 
+# INISIALISASI OBJECT CLASS - bikin object dari tiap class
+keuangan = Keuangan()
+validasi = Validasi()
+penjualan = Penjualan()
+
 # HEADER - judul aplikasi
 st.title("CatatJual - Pencatatan Penjualan UMKM")
 if "pesan" in st.session_state:
     st.success(st.session_state.pop("pesan"))
 
-# PERHITUNGAN - panggil fungsi buat ngitung total
-total_pendapatan, total_modal = hitung_total(st.session_state.penjualan)
-laba_bersih = hitung_laba_bersih(total_pendapatan, total_modal, st.session_state.beban)
+# PERHITUNGAN - panggil class Keuangan buat ngitung total
+total_pendapatan, total_modal = keuangan.hitung_total(st.session_state.penjualan)
+laba_bersih = keuangan.hitung_laba_bersih(total_pendapatan, total_modal, st.session_state.beban)
 
 # TAMPILKAN RINGKASAN - show total pendapatan, modal, beban, sama laba
 st.subheader("Ringkasan Keuangan")
@@ -49,10 +54,10 @@ with tab1:
     # Kalau tombol tambah diklik
     if st.button("Tambah", key="btn_tambah"):
         # Cek dulu inputnya valid apa nggak
-        valid, pesan = validasi_input(nama, qty, harga_jual, modal)
+        valid, pesan = validasi.validasi_input(nama, qty, harga_jual, modal)
         if valid:
             # Kalau valid, tambah ke list
-            tambah_penjualan(nama, qty, harga_jual, modal, st.session_state.penjualan)
+            penjualan.tambah(nama, qty, harga_jual, modal, st.session_state.penjualan)
             st.session_state.pesan = "Data berhasil ditambahkan!"
             st.rerun()
         else:
@@ -66,7 +71,7 @@ with tab2:
         # Input nomor baris yang mau diubah
         no_ubah = st.number_input("Nomor baris yang ingin diubah", min_value=0, max_value=len(st.session_state.penjualan) - 1, step=1, key="no_ubah")
         # Ambil data di baris yang dipilih
-        item = get_penjualan_by_index(no_ubah, st.session_state.penjualan)
+        item = penjualan.get_by_index(no_ubah, st.session_state.penjualan)
 
         # Bungkus form biar user harus submit dulu (nggak ke-trigger nggak sengaja)
         with st.form(key="form_ubah"):
@@ -81,10 +86,10 @@ with tab2:
             submitted = st.form_submit_button("Ubah")
             if submitted:
                 # Cek dulu inputnya valid apa nggak
-                valid, pesan = validasi_input(nama_ubah, qty_ubah, harga_ubah, modal_ubah)
+                valid, pesan = validasi.validasi_input(nama_ubah, qty_ubah, harga_ubah, modal_ubah)
                 if valid:
                     # Kalau valid, ubah data di list
-                    ubah_penjualan(no_ubah, nama_ubah, qty_ubah, harga_ubah, modal_ubah, st.session_state.penjualan)
+                    penjualan.ubah(no_ubah, nama_ubah, qty_ubah, harga_ubah, modal_ubah, st.session_state.penjualan)
                     st.session_state.pesan = "Data berhasil diubah!"
                     st.rerun()
                 else:
@@ -105,7 +110,7 @@ with tab3:
             submitted = st.form_submit_button("Hapus")
             if submitted:
                 # Hapus data di index yang dipilih
-                hapus_penjualan(no_hapus, st.session_state.penjualan)
+                penjualan.hapus(no_hapus, st.session_state.penjualan)
                 st.session_state.pesan = "Data berhasil dihapus!"
                 st.rerun()
     else:
@@ -119,6 +124,6 @@ with tab4:
     # Kalau tombol simpan diklik
     if st.button("Simpan Beban", key="btn_beban"):
         # Update nilai beban
-        st.session_state.beban = update_beban(beban_baru)
+        st.session_state.beban = keuangan.update_beban(beban_baru)
         st.session_state.pesan = "Beban operasional berhasil diupdate!"
         st.rerun()
