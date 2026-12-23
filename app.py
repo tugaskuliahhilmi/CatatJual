@@ -1,4 +1,5 @@
 import streamlit as st
+from logika import hitung_total, hitung_laba_bersih, validasi_input, tambah_penjualan, ubah_penjualan, hapus_penjualan, get_penjualan_by_index, update_beban
 
 # Inisialisasi data
 if 'penjualan' not in st.session_state:
@@ -8,14 +9,9 @@ if 'beban' not in st.session_state:
 
 st.title("CatatJual - Pencatatan Penjualan UMKM")
 
-# Hitung total
-total_pendapatan = 0
-total_modal = 0
-for item in st.session_state.penjualan:
-    total_pendapatan = total_pendapatan + (item['qty'] * item['harga_jual'])
-    total_modal = total_modal + (item['qty'] * item['modal'])
-
-laba_bersih = total_pendapatan - total_modal - st.session_state.beban
+# Hitung total menggunakan modul logika
+total_pendapatan, total_modal = hitung_total(st.session_state.penjualan)
+laba_bersih = hitung_laba_bersih(total_pendapatan, total_modal, st.session_state.beban)
 
 # Tampilkan ringkasan
 st.subheader("Ringkasan Keuangan")
@@ -49,24 +45,20 @@ with tab1:
     modal = st.number_input("Modal per Unit", min_value=0, key="modal_baru")
 
     if st.button("Tambah", key="btn_tambah"):
-        if nama == "":
-            st.error("Nama barang tidak boleh kosong!")
-        else:
-            st.session_state.penjualan.append({
-                'nama': nama,
-                'qty': qty,
-                'harga_jual': harga_jual,
-                'modal': modal
-            })
+        valid, pesan = validasi_input(nama, qty, harga_jual, modal)
+        if valid:
+            tambah_penjualan(nama, qty, harga_jual, modal, st.session_state.penjualan)
             st.success("Data berhasil ditambahkan!")
             st.rerun()
+        else:
+            st.error(pesan)
 
 # Tab 2: Ubah Baris
 with tab2:
     st.write("Ubah data penjualan")
     if st.session_state.penjualan:
         no_ubah = st.number_input("Nomor baris yang ingin diubah", min_value=1, max_value=len(st.session_state.penjualan), step=1, key="no_ubah")
-        item = st.session_state.penjualan[no_ubah - 1]
+        item = get_penjualan_by_index(no_ubah - 1, st.session_state.penjualan)
 
         with st.form(key="form_ubah"):
             st.write(f"Data baris {no_ubah}: {item}")
@@ -77,17 +69,13 @@ with tab2:
 
             submitted = st.form_submit_button("Ubah")
             if submitted:
-                if nama_ubah == "":
-                    st.error("Nama barang tidak boleh kosong!")
-                else:
-                    st.session_state.penjualan[no_ubah - 1] = {
-                        'nama': nama_ubah,
-                        'qty': qty_ubah,
-                        'harga_jual': harga_ubah,
-                        'modal': modal_ubah
-                    }
+                valid, pesan = validasi_input(nama_ubah, qty_ubah, harga_ubah, modal_ubah)
+                if valid:
+                    ubah_penjualan(no_ubah - 1, nama_ubah, qty_ubah, harga_ubah, modal_ubah, st.session_state.penjualan)
                     st.success("Data berhasil diubah!")
                     st.rerun()
+                else:
+                    st.error(pesan)
     else:
         st.write("Belum ada data untuk diubah")
 
@@ -97,7 +85,7 @@ with tab3:
     if st.session_state.penjualan:
         no_hapus = st.number_input("Nomor baris yang ingin dihapus", min_value=1, max_value=len(st.session_state.penjualan), step=1, key="no_hapus")
         if st.button("Hapus", key="btn_hapus"):
-            st.session_state.penjualan.pop(no_hapus - 1)
+            hapus_penjualan(no_hapus - 1, st.session_state.penjualan)
             st.success("Data berhasil dihapus!")
             st.rerun()
     else:
@@ -108,6 +96,6 @@ with tab4:
     st.write("Input beban operasional")
     beban_baru = st.number_input("Beban Operasional", min_value=0, value=st.session_state.beban, key="beban_baru")
     if st.button("Simpan Beban", key="btn_beban"):
-        st.session_state.beban = beban_baru
+        st.session_state.beban = update_beban(beban_baru)
         st.success("Beban operasional berhasil diupdate!")
         st.rerun()
