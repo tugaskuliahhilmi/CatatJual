@@ -14,6 +14,8 @@ penjualan = Penjualan()
 
 # HEADER - judul aplikasi
 st.title("CatatJual - Pencatatan Penjualan UMKM")
+if "pesan" in st.session_state:
+    st.success(st.session_state.pop("pesan"))
 
 # PERHITUNGAN - panggil class Keuangan buat ngitung total
 total_pendapatan, total_modal = keuangan.hitung_total(st.session_state.penjualan)
@@ -55,8 +57,8 @@ with tab1:
         valid, pesan = validasi.validasi_input(nama, qty, harga_jual, modal)
         if valid:
             # Kalau valid, tambah ke list
-            penjualan.tambah(nama, qty, harga_jual, modal, st.session_state.penjualan)
-            st.success("Data berhasil ditambahkan!")
+            tambah_penjualan(nama, qty, harga_jual, modal, st.session_state.penjualan)
+            st.session_state.pesan = "Data berhasil ditambahkan!"
             st.rerun()
         else:
             # Kalau nggak valid, show error
@@ -67,9 +69,9 @@ with tab2:
     st.write("Ubah data penjualan")
     if st.session_state.penjualan:
         # Input nomor baris yang mau diubah
-        no_ubah = st.number_input("Nomor baris yang ingin diubah", min_value=1, max_value=len(st.session_state.penjualan), step=1, key="no_ubah")
+        no_ubah = st.number_input("Nomor baris yang ingin diubah", min_value=0, max_value=len(st.session_state.penjualan) - 1, step=1, key="no_ubah")
         # Ambil data di baris yang dipilih
-        item = penjualan.get_by_index(no_ubah - 1, st.session_state.penjualan)
+        item = get_penjualan_by_index(no_ubah, st.session_state.penjualan)
 
         # Bungkus form biar user harus submit dulu (nggak ke-trigger nggak sengaja)
         with st.form(key="form_ubah"):
@@ -87,8 +89,8 @@ with tab2:
                 valid, pesan = validasi.validasi_input(nama_ubah, qty_ubah, harga_ubah, modal_ubah)
                 if valid:
                     # Kalau valid, ubah data di list
-                    penjualan.ubah(no_ubah - 1, nama_ubah, qty_ubah, harga_ubah, modal_ubah, st.session_state.penjualan)
-                    st.success("Data berhasil diubah!")
+                    ubah_penjualan(no_ubah, nama_ubah, qty_ubah, harga_ubah, modal_ubah, st.session_state.penjualan)
+                    st.session_state.pesan = "Data berhasil diubah!"
                     st.rerun()
                 else:
                     # Kalau nggak valid, show error
@@ -103,13 +105,13 @@ with tab3:
         # Bungkus form biar user harus submit dulu
         with st.form(key="form_hapus"):
             # Input nomor baris yang mau dihapus
-            no_hapus = st.number_input("Nomor baris yang ingin dihapus", min_value=1, max_value=len(st.session_state.penjualan), step=1, key="no_hapus")
+            no_hapus = st.number_input("Nomor baris yang ingin dihapus", min_value=0, max_value=len(st.session_state.penjualan) - 1, step=1, key="no_hapus")
             # Kalau tombol hapus diklik
             submitted = st.form_submit_button("Hapus")
             if submitted:
                 # Hapus data di index yang dipilih
-                penjualan.hapus(no_hapus - 1, st.session_state.penjualan)
-                st.success("Data berhasil dihapus!")
+                hapus_penjualan(no_hapus, st.session_state.penjualan)
+                st.session_state.pesan = "Data berhasil dihapus!"
                 st.rerun()
     else:
         st.write("Belum ada data untuk dihapus")
@@ -122,6 +124,6 @@ with tab4:
     # Kalau tombol simpan diklik
     if st.button("Simpan Beban", key="btn_beban"):
         # Update nilai beban
-        st.session_state.beban = keuangan.update_beban(beban_baru)
-        st.success("Beban operasional berhasil diupdate!")
+        st.session_state.beban = update_beban(beban_baru)
+        st.session_state.pesan = "Beban operasional berhasil diupdate!"
         st.rerun()
