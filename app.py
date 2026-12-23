@@ -2,7 +2,7 @@ import streamlit as st
 from logika import hitung_total, hitung_laba_bersih, validasi_input, tambah_penjualan, ubah_penjualan, hapus_penjualan, get_penjualan_by_index, update_beban
 
 # INISIALISASI DATA (SESSION STATE)
-# Session state menyimpan data di memory browser agar tidak hilang saat rerun
+# Session state nyimpen data di memory browser biar nggak ilang pas rerun
 if 'penjualan' not in st.session_state:
     st.session_state.penjualan = []
 if 'beban' not in st.session_state:
@@ -12,7 +12,7 @@ if 'beban' not in st.session_state:
 st.title("CatatJual - Pencatatan Penjualan UMKM")
 
 # PERHITUNGAN KEUANGAN
-# Hitung total menggunakan modul logika
+# Kalkulasi total pake modul logika
 total_pendapatan, total_modal = hitung_total(st.session_state.penjualan)
 laba_bersih = hitung_laba_bersih(total_pendapatan, total_modal, st.session_state.beban)
 
@@ -36,13 +36,13 @@ st.divider()
 # MENU TAB
 st.subheader("Menu")
 
-# Tab untuk setiap menu
+# Tab buat tiap menu
 tab1, tab2, tab3, tab4 = st.tabs(["Tambah Penjualan", "Ubah Baris", "Hapus Baris", "Beban Operasional"])
 
 # TAB 1: TAMBAH PENJUALAN (CREATE)
 with tab1:
     st.write("Tambah data penjualan baru")
-    # Input form
+    # Form input
     nama = st.text_input("Nama Barang", key="nama_baru")
     qty = st.number_input("Qty", min_value=1, step=1, key="qty_baru")
     harga_jual = st.number_input("Harga Jual", min_value=1, key="harga_baru")
@@ -70,7 +70,7 @@ with tab2:
         if item is not None:
             with st.form(key="form_ubah"):
                 st.write(f"Data baris {no_ubah}: {item}")
-                # Input form dengan nilai default dari data yang dipilih
+                # Form input sama nilai default dari data yang dipilih
                 nama_ubah = st.text_input("Nama Barang", value=item['nama'])
                 qty_ubah = st.number_input("Qty", min_value=1, step=1, value=item['qty'])
                 harga_ubah = st.number_input("Harga Jual", min_value=1, value=item['harga_jual'])

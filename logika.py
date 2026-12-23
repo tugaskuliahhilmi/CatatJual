@@ -1,8 +1,8 @@
 
-# FUNGSI PERHITUNGAN KEUANGAN
+# FUNGSI PERHITUNGAN KEUANGAN - Nyekulin duit masuk sama duit keluar
 
 def hitung_total(penjualan):
-    """Hitung total pendapatan dan total modal dari semua data penjualan"""
+    """Kalkulasi total pemasukan sama total modal dari semua data penjualan"""
     total_pendapatan = 0
     total_modal = 0
     for item in penjualan:
@@ -11,28 +11,28 @@ def hitung_total(penjualan):
     return total_pendapatan, total_modal
 
 def hitung_laba_bersih(total_pendapatan, total_modal, beban):
-    """Hitung laba bersih = pendapatan - modal - beban operasional"""
+    """Kalkulasi laba bersih = pemasukan - modal - beban operasional"""
     laba_bersih = total_pendapatan - total_modal - beban
     return laba_bersih
 
-# FUNGSI VALIDASI INPUT
+# FUNGSI VALIDASI INPUT - Cek dulu inputnya bener apa nggak
 
 def validasi_input(nama, qty, harga_jual, modal):
-    """Validasi input penjualan sebelum disimpan"""
+    """Validasi input penjualan sebelum disimpan ke database"""
     if nama == "":
-        return False, "Nama barang tidak boleh kosong"
+        return False, "Nama barang nggak boleh kosong coy"
     if qty <= 0:
         return False, "Qty harus lebih dari 0"
     if harga_jual <= 0:
         return False, "Harga jual harus lebih dari 0"
     if modal < 0:
-        return False, "Modal tidak boleh negatif"
+        return False, "Modal nggak boleh negatif"
     return True, ""
 
-# FUNGSI CRUD (CREATE, READ, UPDATE, DELETE)
+# FUNGSI CRUD (CREATE, READ, UPDATE, DELETE) - Operasi data utama
 
 def tambah_penjualan(nama, qty, harga_jual, modal, penjualan_list):
-    """CREATE: Tambah data penjualan baru ke list"""
+    """CREATE: Masukin data penjualan baru ke list"""
     penjualan_list.append({
         'nama': nama,
         'qty': qty,
@@ -42,7 +42,7 @@ def tambah_penjualan(nama, qty, harga_jual, modal, penjualan_list):
     return True
 
 def ubah_penjualan(index, nama, qty, harga_jual, modal, penjualan_list):
-    """UPDATE: Ubah data penjualan berdasarkan index"""
+    """UPDATE: Edit data penjualan sesuai nomor baris"""
     if 0 <= index < len(penjualan_list):
         penjualan_list[index] = {
             'nama': nama,
@@ -54,19 +54,19 @@ def ubah_penjualan(index, nama, qty, harga_jual, modal, penjualan_list):
     return False
 
 def hapus_penjualan(index, penjualan_list):
-    """DELETE: Hapus data penjualan berdasarkan index"""
+    """DELETE: Buang data penjualan sesuai nomor baris"""
     if 0 <= index < len(penjualan_list):
         penjualan_list.pop(index)
         return True
     return False
 
 def get_penjualan_by_index(index, penjualan_list):
-    """READ: Ambil data penjualan berdasarkan index"""
+    """READ: Ambil data penjualan sesuai nomor baris"""
     if 0 <= index < len(penjualan_list):
         return penjualan_list[index]
     return None
 
-# FUNGSI UPDATE BEBAN OPERASIONAL
+# FUNGSI UPDATE BEBAN OPERASIONAL - Update biaya operasional
 
 def update_beban(beban_baru):
     """Update nilai beban operasional"""
