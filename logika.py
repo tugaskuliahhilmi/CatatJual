@@ -1,7 +1,14 @@
 
-# CLASS KEUANGAN - buat ngitung duit masuk keluar
+# BASE CLASS - class induk buat semua class lain
 
-class Keuangan:
+class Aplikasi:
+    def __init__(self):
+        # Constructor - jalan pas object dibikin
+        pass
+
+# CLASS KEUANGAN - inherit dari Aplikasi, buat ngitung duit masuk keluar
+
+class Keuangan(Aplikasi):
     def hitung_total(self, penjualan):
         # Mulai dari 0 dulu
         total_pendapatan = 0
@@ -24,9 +31,9 @@ class Keuangan:
         # Update nilai beban operasional
         return beban_baru
 
-# CLASS VALIDASI - cek inputnya bener apa nggak
+# CLASS VALIDASI - inherit dari Aplikasi, cek inputnya bener apa nggak
 
-class Validasi:
+class Validasi(Aplikasi):
     def validasi_input(self, nama, qty, harga_jual, modal):
         # Nama barang nggak boleh kosong
         if nama == "":
@@ -43,9 +50,9 @@ class Validasi:
         # Kalau semua aman, return True
         return True, ""
 
-# CLASS PENJUALAN - buat tambah, ubah, hapus data
+# CLASS PENJUALAN - inherit dari Aplikasi, buat tambah, ubah, hapus data
 
-class Penjualan:
+class Penjualan(Aplikasi):
     def tambah(self, nama, qty, harga_jual, modal, penjualan_list):
         # Masukin data baru ke list penjualan
         penjualan_list.append({
